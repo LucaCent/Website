@@ -1,27 +1,3 @@
-## Development
-
-When starting the dev server, use background mode:
-
-```
-astro dev --background
-```
-
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
-
-## Documentation
-
-Full documentation: https://docs.astro.build
-
-Consult these guides before working on related tasks:
-
-- [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
-- [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
-- [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
-- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
-- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
-- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
-
-
 # Agent instructions
 
 ## Project
@@ -30,7 +6,8 @@ tokens on :root, GSAP (ScrollTrigger) and Lenis. One SVG line runs through
 the page chapters and a small figure walks along it.
 
 ## Commands
-- Dev: `npm run dev`
+- Dev server: `npx astro dev --background` (manage with `astro dev stop`,
+  `astro dev status`, `astro dev logs`)
 - Check: `npx astro check`
 - Build: `npm run build`
 Run check and build before saying a task is finished.
@@ -47,3 +24,7 @@ Run check and build before saying a task is finished.
 - Do not edit `LICENSE`, `.github/`, or `content/`.
 - Never write secrets, keys or `.env` files.
 - If checks still fail after two attempts, stop and report the error.
+
+## Documentation
+Astro docs: https://docs.astro.build. Check the relevant guide (routing,
+components, content collections, styling) before working in those areas.
