@@ -11,14 +11,17 @@ if (!prefersReducedMotion) {
     delay: 0.2,
   });
 
-  const cue = document.createElement('div');
-  cue.classList.add('cue');
-  cue.textContent = 'Keep going';
-  document.querySelector('.hero').appendChild(cue);
+  const hero = document.querySelector('.hero');
+  if (hero) {
+    const cue = document.createElement('div');
+    cue.classList.add('cue');
+    cue.textContent = 'Keep going';
+    hero.appendChild(cue);
 
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 40) {
-      gsap.to(cue, { opacity: 0, duration: 0.5 });
-    }
-  });
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 40) {
+        gsap.to(cue, { opacity: 0, duration: 0.5 });
+      }
+    });
+  }
 }
