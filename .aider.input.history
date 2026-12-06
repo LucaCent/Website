@@ -103,3 +103,31 @@
 
 # 2026-12-06 21:30:41.217664
 +/exit
+
+# 2026-12-06 22:25:33.053898
++/exzit
+
+# 2026-12-06 22:25:36.590459
++/exit
+
+# 2026-12-06 22:26:37.068596
++{
+
+# 2026-12-06 22:26:40.765655
++Ticket T5. Follow AGENTS.md. Change only the three files added to the chat. You may also edit src/layouts/Base.astro and src/pages/index.astro only for the small insertions listed below.
++
++1. src/components/Header.astro: fixed header, top of page, flex space-between, colour var(--fg), no background, padding var(--space-3). Left: <a href="#hero"> showing site.name (import { site } from "../data/site"). Right: <ThemeToggle /> (move it here from Base.astro). Add a skip link as the first focusable element: <a class="skip-link" href="#main">Skip to content</a> visible only on focus. The wordmark must stay on one line at 360px width (white-space: nowrap, font-size 1rem, weight 600).
++2. src/scripts/hero.ts: import gsap. If prefers-reduced-motion: reduce, do nothing. Otherwise animate each ".hero-line" element (wrap each h1 line, positioning and subline in an overflow: hidden wrapper) from yPercent 110 to 0, duration 0.9, ease "power3.out", stagger 0.08, delay 0.2. Also add a "Keep going" cue element at the bottom of the hero that fades to opacity 0 once window.scrollY exceeds 40.
++3. src/styles/global.css: the styles for .skip-link, the overflow wrappers, the cue, and a rule so that under prefers-reduced-motion nothing is hidden initially.
++4. Small insertions: render <Header /> in Base.astro; give the main content wrapper id="main"; import hero.ts in a script tag in index.astro.
++
++No new dependencies.
+
+# 2026-12-06 22:26:41.596374
++}
+
+# 2026-12-06 22:26:43.583581
++y
+
+# 2026-12-06 22:28:16.190135
++/exit
