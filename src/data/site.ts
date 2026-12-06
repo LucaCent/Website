@@ -1,6 +1,6 @@
 export const site = {
   name: "Luca Centracchio",
-  nameLines: ["Luca", "Centracchio"],
+  nameLines: ["Luca ", "Centracchio"],
   positioning: "Aspiring cloud and penetration tester",
   subline: "Building a cloud security lab · Working towards CompTIA Security+ (2027)",
 } as const;

@@ -1,21 +1,26 @@
 ---
 import Base from '../layouts/Base.astro';
+import Chapter from '../components/Chapter.astro';
 import { site, chapters } from '../data/site';
 ---
 
 <Base>
   {chapters.map((chapter, index) => (
     <Chapter id={chapter.id} eyebrow={chapter.eyebrow} index={index} total={chapters.length}>
-      {#if chapter.id === 'hero'}
-        <h1>
-          {site.nameLines.map(line => <span>{line}</span>)}
-        </h1>
-        <p style="max-width: 60ch; color: var(--muted);">{site.positioning}</p>
-        <p style="max-width: 60ch; color: var(--muted);">{site.subline}</p>
-      {:else}
-        <h2 class="headline">{chapter.eyebrow}</h2>
-        <p slot="body" class="body">Placeholder content.</p>
-      {/if}
+      {chapter.id === 'hero' ? (
+        <>
+          <h1>
+            {site.nameLines.map(line => <span>{line}</span>)}
+          </h1>
+          <p style="max-width: 60ch; color: var(--muted);">{site.positioning}</p>
+          <p style="max-width: 60ch; color: var(--muted);">{site.subline}</p>
+        </>
+      ) : (
+        <>
+          <h2 class="headline">{chapter.eyebrow}</h2>
+          <p slot="body" class="body">Placeholder content.</p>
+        </>
+      )}
     </Chapter>
   ))}
 </Base>
