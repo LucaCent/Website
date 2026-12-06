@@ -1,16 +1,21 @@
 ---
+import Base from '../layouts/Base.astro';
+import { site, chapters } from '../data/site';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base>
+  {chapters.map((chapter, index) => (
+    <Chapter id={chapter.id} eyebrow={chapter.eyebrow} index={index} total={chapters.length}>
+      {#if chapter.id === 'hero'}
+        <h1>
+          {site.nameLines.map(line => <span>{line}</span>)}
+        </h1>
+        <p style="max-width: 60ch; color: var(--muted);">{site.positioning}</p>
+        <p style="max-width: 60ch; color: var(--muted);">{site.subline}</p>
+      {:else}
+        <h2 class="headline">{chapter.eyebrow}</h2>
+        <p slot="body" class="body">Placeholder content.</p>
+      {/if}
+    </Chapter>
+  ))}
+</Base>
