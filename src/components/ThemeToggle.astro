@@ -11,17 +11,23 @@
     }
 </style>
 
-<button type="button" id="theme-toggle" aria-label="Toggle dark mode" aria-pressed={document.documentElement.dataset.theme === "dark"}>
+<button type="button" id="theme-toggle" aria-label="Toggle dark mode" aria-pressed="false">
     Toggle Theme
 </button>
 
 <script>
     const button = document.getElementById("theme-toggle");
+    if (!button) {
+        throw new Error("Theme toggle button was not found.");
+    }
+
+    button.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === "dark"));
+
     const toggleTheme = () => {
         const currentTheme = document.documentElement.dataset.theme;
         const newTheme = currentTheme === "light" ? "dark" : "light";
         document.documentElement.dataset.theme = newTheme;
-        button.setAttribute("aria-pressed", newTheme === "dark");
+        button.setAttribute("aria-pressed", String(newTheme === "dark"));
         try {
             localStorage.setItem("theme", newTheme);
         } catch (e) {
@@ -32,11 +38,11 @@
     button.addEventListener("click", toggleTheme);
 
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleMediaChange = (e) => {
+    const handleMediaChange = (e: Pick<MediaQueryListEvent, "matches">) => {
         if (!localStorage.getItem("theme")) {
             const newTheme = e.matches ? "dark" : "light";
             document.documentElement.dataset.theme = newTheme;
-            button.setAttribute("aria-pressed", newTheme === "dark");
+            button.setAttribute("aria-pressed", String(newTheme === "dark"));
         }
     };
 
