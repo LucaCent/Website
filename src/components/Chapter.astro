@@ -1,0 +1,58 @@
+---
+interface Props {
+  id: string;
+  eyebrow: string;
+  index: number;
+  total: number;
+}
+
+const { id, eyebrow, index, total } = Astro.props;
+---
+
+<style>
+  section {
+    min-height: 100svh;
+    padding: var(--space-4);
+    background: var(--bg);
+    color: var(--fg);
+    display: grid;
+    grid-template-areas:
+      "eyebrow counter"
+      "headline headline"
+      "body body";
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr;
+    gap: var(--space-2);
+  }
+
+  .eyebrow {
+    grid-area: eyebrow;
+    font-size: var(--font-size-2);
+    color: var(--muted);
+  }
+
+  .headline {
+    grid-area: headline;
+    font-size: var(--font-size-4);
+    margin: 0;
+  }
+
+  .body {
+    grid-area: body;
+    max-width: var(--measure);
+  }
+
+  .counter {
+    grid-area: counter;
+    font-size: var(--font-size-2);
+    color: var(--muted);
+    justify-self: end;
+  }
+</style>
+
+<section id={id} data-chapter={id}>
+  <p class="eyebrow">{eyebrow}</p>
+  <slot class="headline"></slot>
+  <slot name="body" class="body"></slot>
+  <p class="counter">{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</p>
+</section>
