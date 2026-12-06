@@ -13,7 +13,7 @@ if (!reduce) {
     gsap.ticker.lagSmoothing(0);
 }
 
-gsap.utils.toArray("[data-chapter]").forEach((el) => {
+gsap.utils.toArray<HTMLElement>("[data-chapter]").forEach((el) => {
     const { backgroundColor, color } = getComputedStyle(el);
     ScrollTrigger.create({
         trigger: el,

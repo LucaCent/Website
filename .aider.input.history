@@ -78,3 +78,28 @@
 
 # 2026-12-06 21:09:00.476209
 +/exit
+
+# 2026-12-06 21:29:54.210087
++{
+
+# 2026-12-06 21:29:55.727349
++Ticket T4. Follow AGENTS.md. Change only the two files added to the chat. Packages gsap and lenis are already installed.
++
++Create src/scripts/scroll.ts:
++- import gsap from "gsap"; import { ScrollTrigger } from "gsap/ScrollTrigger"; import Lenis from "lenis"; gsap.registerPlugin(ScrollTrigger).
++- const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches.
++- If NOT reduce: create Lenis, call lenis.on("scroll", ScrollTrigger.update), drive it with gsap.ticker.add((t) => lenis.raf(t * 1000)) and gsap.ticker.lagSmoothing(0).
++- For every element matching "[data-chapter]", create a ScrollTrigger with trigger the element, start "top 50%", end "bottom 50%", and onToggle/onEnter/onEnterBack callbacks that read getComputedStyle(el).getPropertyValue("--bg") and "--fg" at the moment of the callback (so they follow the current theme), trim them, and set document.body background and colour: gsap.to(document.body, { backgroundColor, color, duration: reduce ? 0 : 0.6, ease: "power2.out", overwrite: true }).
++- Also set the colours once on load for the first chapter in view.
++Then in src/layouts/Base.astro add <script>import "../scripts/scroll.ts";</script> at the end of the body (Astro bundles it).
++
++No new dependencies. Keep the file under 60 lines.
+
+# 2026-12-06 21:29:57.163740
++}
+
+# 2026-12-06 21:29:59.564923
++y
+
+# 2026-12-06 21:30:41.217664
++/exit
