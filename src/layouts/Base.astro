@@ -1,6 +1,7 @@
 ---
 // Define the title and lang as props
 import ThemeToggle from "../components/ThemeToggle.astro";
+import Header from "../components/Header.astro";
 import "../styles/global.css";
 import "../styles/tokens.css";
 
@@ -27,8 +28,11 @@ const { title = "Astro Portfolio", lang = "en" } = Astro.props;
     </script>
 </head>
 <body>
-    <ThemeToggle />
-    <slot></slot>
+    <Header />
+    <main id="main">
+        <slot></slot>
+    </main>
     <script>import "../scripts/scroll.ts";</script>
+    <script>import "../scripts/hero.ts";</script>
 </body>
 </html>

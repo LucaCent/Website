@@ -1,0 +1,50 @@
+---
+import { site } from "../data/site";
+import ThemeToggle from "../components/ThemeToggle.astro";
+---
+
+<header class="header">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="header-left">
+    <a href="#hero" class="wordmark" style="color: var(--fg); white-space: nowrap; font-size: 1rem; font-weight: 600;">
+      {site.name}
+    </a>
+  </div>
+  <div class="header-right">
+    <ThemeToggle />
+  </div>
+</header>
+
+<style>
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-3);
+    color: var(--fg);
+  }
+
+  .header-left, .header-right {
+    display: flex;
+    align-items: center;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link:focus {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+    white-space: normal;
+  }
+</style>

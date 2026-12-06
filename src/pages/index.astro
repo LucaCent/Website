@@ -9,11 +9,17 @@ import { site, chapters } from '../data/site';
     <Chapter id={chapter.id} eyebrow={chapter.eyebrow} index={index} total={chapters.length}>
       {chapter.id === 'hero' ? (
         <>
-          <h1>
-            {site.nameLines.map(line => <span>{line}</span>)}
-          </h1>
-          <p style="max-width: 60ch; color: var(--muted);">{site.positioning}</p>
-          <p style="max-width: 60ch; color: var(--muted);">{site.subline}</p>
+          <div class="hero">
+            <div class="hero-line">
+              {site.nameLines.map(line => <span>{line}</span>)}
+            </div>
+            <div class="hero-line" style="max-width: 60ch; color: var(--muted);">
+              {site.positioning}
+            </div>
+            <div class="hero-line" style="max-width: 60ch; color: var(--muted);">
+              {site.subline}
+            </div>
+          </div>
         </>
       ) : (
         <>
