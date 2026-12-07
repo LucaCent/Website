@@ -12,6 +12,11 @@ body {
   font-size: var(--text-body);
 }
 
+main {
+  position: relative;
+  overflow-x: clip;
+}
+
 .eyebrow {
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -52,6 +57,10 @@ body {
 .hero-line {
   display: block;
   overflow: hidden;
+}
+
+.hero-title .hero-line {
+  width: fit-content;
 }
 
 .hero-sub {

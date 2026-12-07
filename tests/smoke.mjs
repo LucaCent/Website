@@ -60,6 +60,17 @@ for (const scheme of ["light", "dark"]) {
     check((await bodyBg(page)) === (await chapterBg(page, ids[i])), `${scheme}: background matches chapter "${ids[i]}"`);
   }
 
+  // The journey line is fully drawn at the bottom of the page and never causes sideways scrolling.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await settle(page, 2200);
+  const drawn = await page.evaluate(() => {
+    const line = document.querySelector("#journey-line path");
+    if (!line) return -1;
+    return 1 - parseFloat(getComputedStyle(line).strokeDashoffset) / line.getTotalLength();
+  });
+  check(drawn >= 0.99, `${scheme}: journey line fully drawn at page bottom (${drawn.toFixed(2)})`);
+  check((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${scheme}: no horizontal overflow`);
+
   // Theme flip while on a later chapter must repaint with THAT chapter's colours.
   await page.evaluate(() => window.scrollTo(0, document.getElementById("dissertation").offsetTop));
   await settle(page);

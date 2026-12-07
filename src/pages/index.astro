@@ -2,6 +2,14 @@
 import Base from '../layouts/Base.astro';
 import Chapter from '../components/Chapter.astro';
 import { site, chapters } from '../data/site';
+
+// How the journey line treats each chapter's headline.
+const lineMode: Record<string, 'underline' | 'circle'> = {
+  about: 'circle',
+  dissertation: 'underline',
+  lab: 'circle',
+  contact: 'underline',
+};
 ---
 
 <Base>
@@ -10,14 +18,14 @@ import { site, chapters } from '../data/site';
       {chapter.id === 'hero' ? (
         <>
           <h1 class="headline hero-title">
-            {site.nameLines.map(line => <span class="hero-line"><span class="hero-line-inner">{line.trim()}</span></span>)}
+            {site.nameLines.map((line, i) => <span class="hero-line" data-line={i === site.nameLines.length - 1 ? 'underline' : undefined}><span class="hero-line-inner">{line.trim()}</span></span>)}
           </h1>
           <p class="hero-sub"><span class="hero-line"><span class="hero-line-inner">{site.positioning}</span></span></p>
           <p class="hero-sub muted"><span class="hero-line"><span class="hero-line-inner">{site.subline}</span></span></p>
         </>
       ) : (
         <>
-          <h2 class="headline">{chapter.eyebrow}</h2>
+          <h2 class="headline"><span data-line={lineMode[chapter.id]}>{chapter.eyebrow}</span></h2>
           <p slot="body" class="body">Placeholder content.</p>
         </>
       )}
