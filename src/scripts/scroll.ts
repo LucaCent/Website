@@ -18,37 +18,42 @@ gsap.utils.toArray<HTMLElement>("[data-chapter]").forEach((el) => {
         trigger: el,
         start: "top 50%",
         end: "bottom 50%",
-        onEnter: () => applyChapter(el),
-        onEnterBack: () => applyChapter(el),
+        onToggle: (self) => {
+            if (self.isActive) applyChapter(el);
+        },
     });
 });
 
-function applyChapter(el: HTMLElement) {
+let activeChapter: HTMLElement | null = null;
+
+function applyChapter(el: HTMLElement, immediate = false) {
+    activeChapter = el;
     const cs = getComputedStyle(el);
     const bg = cs.getPropertyValue("--bg").trim();
     const fg = cs.getPropertyValue("--fg").trim();
     gsap.to(document.body, {
         backgroundColor: bg,
         color: fg,
-        duration: reduce ? 0 : 0.6,
+        duration: reduce || immediate ? 0 : 0.6,
         ease: "power2.out",
         overwrite: true,
     });
 }
 
 // Set the colours once on load for the chapter at the viewport centre
-const firstChapter = document.querySelector<HTMLElement>("[data-chapter]");
-if (firstChapter) {
-    applyChapter(firstChapter);
+const initialChapter =
+    document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2)?.closest<HTMLElement>("[data-chapter]") ??
+    document.querySelector<HTMLElement>("[data-chapter]");
+if (initialChapter) {
+    applyChapter(initialChapter, true);
 }
 
 // Observe changes to data-theme attribute
 const observer = new MutationObserver((mutationsList) => {
     for (const mutation of mutationsList) {
         if (mutation.type === "attributes" && mutation.attributeName === "data-theme") {
-            const currentChapter = document.querySelector<HTMLElement>("[data-chapter]");
-            if (currentChapter) {
-                applyChapter(currentChapter);
+            if (activeChapter) {
+                applyChapter(activeChapter, true);
             }
         }
     }

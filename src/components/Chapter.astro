@@ -12,7 +12,7 @@ const { id, eyebrow, index, total } = Astro.props;
 <style>
   section {
     min-height: 100svh;
-    padding: var(--space-4);
+    padding: var(--space-6) var(--space-4) var(--space-4);
     display: grid;
     grid-template-areas:
       "eyebrow counter"
@@ -33,11 +33,6 @@ const { id, eyebrow, index, total } = Astro.props;
   .headline-area {
     grid-area: headline;
     align-self: center;
-  }
-
-  .headline {
-    font-size: var(--font-size-4);
-    margin: 0;
   }
 
   .body-area {
