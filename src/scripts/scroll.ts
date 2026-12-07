@@ -14,30 +14,44 @@ if (!reduce) {
 }
 
 gsap.utils.toArray<HTMLElement>("[data-chapter]").forEach((el) => {
-    const { backgroundColor, color } = getComputedStyle(el);
     ScrollTrigger.create({
         trigger: el,
         start: "top 50%",
         end: "bottom 50%",
-        onToggle: () => updateBodyColors(backgroundColor, color),
-        onEnter: () => updateBodyColors(backgroundColor, color),
-        onEnterBack: () => updateBodyColors(backgroundColor, color),
+        onEnter: () => applyChapter(el),
+        onEnterBack: () => applyChapter(el),
     });
 });
 
-function updateBodyColors(backgroundColor: string, color: string) {
+function applyChapter(el: HTMLElement) {
+    const cs = getComputedStyle(el);
+    const bg = cs.getPropertyValue("--bg").trim();
+    const fg = cs.getPropertyValue("--fg").trim();
     gsap.to(document.body, {
-        backgroundColor: backgroundColor.trim(),
-        color: color.trim(),
+        backgroundColor: bg,
+        color: fg,
         duration: reduce ? 0 : 0.6,
         ease: "power2.out",
         overwrite: true,
     });
 }
 
-// Set the colours once on load for the first chapter in view
+// Set the colours once on load for the chapter at the viewport centre
 const firstChapter = document.querySelector("[data-chapter]");
 if (firstChapter) {
-    const { backgroundColor, color } = getComputedStyle(firstChapter);
-    updateBodyColors(backgroundColor, color);
+    applyChapter(firstChapter);
 }
+
+// Observe changes to data-theme attribute
+const observer = new MutationObserver((mutationsList) => {
+    for (const mutation of mutationsList) {
+        if (mutation.type === "attributes" && mutation.attributeName === "data-theme") {
+            const currentChapter = document.querySelector("[data-chapter]");
+            if (currentChapter) {
+                applyChapter(currentChapter);
+            }
+        }
+    }
+});
+
+observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
