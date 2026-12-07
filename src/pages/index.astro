@@ -2,6 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Chapter from '../components/Chapter.astro';
 import { site, chapters } from '../data/site';
+import phrases from '../data/phrases.json';
+
+// Handwritten phrases (see src/data/phrases.json) that sit beside each chapter's headline.
+const writing: Record<string, (keyof typeof phrases)[]> = {
+  about: ['about-1', 'about-2'],
+  dissertation: ['dissertation'],
+  lab: ['lab'],
+  contact: ['contact'],
+};
 
 // How the journey line treats each chapter's headline.
 const lineMode: Record<string, 'underline' | 'circle'> = {
@@ -17,6 +26,7 @@ const lineMode: Record<string, 'underline' | 'circle'> = {
     <Chapter id={chapter.id} eyebrow={chapter.eyebrow} index={index} total={chapters.length}>
       {chapter.id === 'hero' ? (
         <>
+          <p class="write-slot" data-write="hello" data-autoplay><span class="write-text">{phrases.hello}</span></p>
           <h1 class="headline hero-title">
             {site.nameLines.map((line, i) => <span class="hero-line" data-line={i === site.nameLines.length - 1 ? 'underline' : undefined}><span class="hero-line-inner">{line.trim()}</span></span>)}
           </h1>
@@ -25,7 +35,12 @@ const lineMode: Record<string, 'underline' | 'circle'> = {
         </>
       ) : (
         <>
-          <h2 class="headline"><span data-line={lineMode[chapter.id]}>{chapter.eyebrow}</span></h2>
+          <div class="headline-row">
+            <h2 class="headline"><span data-line={lineMode[chapter.id]}>{chapter.eyebrow}</span></h2>
+            <div class="write-stack">
+              {(writing[chapter.id] ?? []).map(id => <p class="write-slot" data-write={id}><span class="write-text">{phrases[id]}</span></p>)}
+            </div>
+          </div>
           <p slot="body" class="body">Placeholder content.</p>
         </>
       )}
