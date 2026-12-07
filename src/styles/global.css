@@ -50,21 +50,27 @@ body {
 }
 
 .hero-line {
+  display: block;
   overflow: hidden;
 }
 
-.cue {
-  position: absolute;
-  bottom: var(--space-3);
-  left: 50%;
-  transform: translateX(-50%);
-  opacity: 1;
-  transition: opacity 0.5s ease;
+.hero-sub {
+  max-width: 60ch;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero-line-inner {
+    display: inline-block;
+    transform: translateY(110%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
-    animation: none !important;
     transition: none !important;
   }
 }
