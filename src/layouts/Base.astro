@@ -13,17 +13,17 @@ const { title = "Astro Portfolio", lang = "en" } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{title}</title>
     <script is:inline>
+        let theme = null;
         try {
-            const storedTheme = localStorage.getItem("theme");
-            if (storedTheme === "light" || storedTheme === "dark") {
-                document.documentElement.dataset.theme = storedTheme;
-            } else {
-                const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-                document.documentElement.dataset.theme = prefersDark ? "dark" : "light";
-            }
-        } catch (e) {
-            console.error("Error reading localStorage:", e);
+            const s = localStorage.getItem("theme");
+            if (s === "light" || s === "dark") theme = s;
+        } catch (e) {}
+        if (!theme) {
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            theme = prefersDark ? "dark" : "light";
         }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.add("js");
     </script>
 </head>
 <body>
