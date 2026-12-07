@@ -12,7 +12,7 @@
 </style>
 
 <button type="button" id="theme-toggle" aria-label="Toggle dark mode" aria-pressed="false">
-    Toggle Theme
+    Light / Dark
 </button>
 
 <script>
@@ -39,7 +39,11 @@
 
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const handleMediaChange = (e: Pick<MediaQueryListEvent, "matches">) => {
-        if (!localStorage.getItem("theme")) {
+        let storedTheme = null;
+        try {
+            storedTheme = localStorage.getItem("theme");
+        } catch (e) {}
+        if (!storedTheme) {
             const newTheme = e.matches ? "dark" : "light";
             document.documentElement.dataset.theme = newTheme;
             button.setAttribute("aria-pressed", String(newTheme === "dark"));
