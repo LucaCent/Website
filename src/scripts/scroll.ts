@@ -37,7 +37,7 @@ function applyChapter(el: HTMLElement) {
 }
 
 // Set the colours once on load for the chapter at the viewport centre
-const firstChapter = document.querySelector("[data-chapter]");
+const firstChapter = document.querySelector<HTMLElement>("[data-chapter]");
 if (firstChapter) {
     applyChapter(firstChapter);
 }
@@ -46,7 +46,7 @@ if (firstChapter) {
 const observer = new MutationObserver((mutationsList) => {
     for (const mutation of mutationsList) {
         if (mutation.type === "attributes" && mutation.attributeName === "data-theme") {
-            const currentChapter = document.querySelector("[data-chapter]");
+            const currentChapter = document.querySelector<HTMLElement>("[data-chapter]");
             if (currentChapter) {
                 applyChapter(currentChapter);
             }
