@@ -2,9 +2,7 @@
 // One decorative SVG path. Its geometry is generated in the browser by
 // src/scripts/journey-line.ts from the [data-line] anchors in the page.
 ---
-<svg id="journey-line" aria-hidden="true" focusable="false">
-  <path d="" />
-</svg>
+<svg id="journey-line" aria-hidden="true" focusable="false"></svg>
 
 <style>
   svg {
@@ -15,14 +13,14 @@
     overflow: visible;
     pointer-events: none;
     color: inherit;
+    opacity: 0.9;
   }
 
-  path {
+  svg :global(path) {
     fill: none;
     stroke: currentColor;
-    stroke-width: 2;
+    stroke-width: 3;
     stroke-linecap: round;
     stroke-linejoin: round;
-    opacity: 0.85;
   }
 </style>

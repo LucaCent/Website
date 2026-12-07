@@ -29,6 +29,8 @@ Run check and build before saying a task is finished.
   `transform` (GSAP reads it as pixel offsets). Put start states in the
   tween: `fromTo` with explicit `y: 0`. No `clearProps` on CSS-set properties.
 - Motion respects `prefers-reduced-motion`; text stays visible without JS.
+- Never call `getPointAtLength` in a loop (about 1s for our line); compute
+  geometry from data. Page-load work must not block the hero reveal.
 - Colours only via CSS custom properties; light and dark both WCAG AA.
   Chapters paint no background: the body colour is animated.
 - Conventional commits: `feat:`, `fix:`, `docs:`, `chore:`.

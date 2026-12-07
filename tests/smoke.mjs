@@ -15,6 +15,17 @@ const browser = await chromium.launch();
 async function openPage(options = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options });
   const page = await context.newPage();
+  await page.addInitScript(() => {
+    // Record the first hero line's vertical offset every frame, so the reveal can be checked.
+    window.__hero = [];
+    const t0 = performance.now();
+    const tick = () => {
+      const el = document.querySelector(".hero-line-inner");
+      if (el) window.__hero.push([Math.round(performance.now() - t0), new DOMMatrixReadOnly(getComputedStyle(el).transform).m42]);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
   const problems = [];
   page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
   page.on("console", (m) => {
@@ -49,6 +60,10 @@ for (const scheme of ["light", "dark"]) {
   check(ids.length === 5, `${scheme}: five chapters present (${ids.length})`);
   check((await page.locator("main h1").count()) === 1, `${scheme}: exactly one <h1> in <main>`);
 
+  const reveal = await page.evaluate(() => window.__hero);
+  const midFrames = reveal.filter(([, y]) => y > 1 && y < 100).length;
+  check(midFrames >= 10, `${scheme}: hero reveal is animated, not a jump (${midFrames} in-between frames)`);
+
   const lineOffsets = await page.evaluate(() =>
     [...document.querySelectorAll(".hero-line-inner")].map((e) => new DOMMatrixReadOnly(getComputedStyle(e).transform).m42),
   );
@@ -63,12 +78,15 @@ for (const scheme of ["light", "dark"]) {
   // The journey line is fully drawn at the bottom of the page and never causes sideways scrolling.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await settle(page, 2200);
-  const drawn = await page.evaluate(() => {
-    const line = document.querySelector("#journey-line path");
-    if (!line) return -1;
-    return 1 - parseFloat(getComputedStyle(line).strokeDashoffset) / line.getTotalLength();
+  const strokes = await page.evaluate(() => {
+    const all = [...document.querySelectorAll("#journey-line path")];
+    return { total: all.length, hidden: all.filter((p) => p.style.visibility === "hidden").length };
   });
-  check(drawn >= 0.99, `${scheme}: journey line fully drawn at page bottom (${drawn.toFixed(2)})`);
+  check(strokes.total > 100 && strokes.hidden === 0, `${scheme}: line and handwriting fully drawn at page bottom (${strokes.total - strokes.hidden}/${strokes.total} strokes)`);
+  check(
+    await page.evaluate(() => document.documentElement.classList.contains("handwriting-ready") && document.body.textContent.includes("Working towards Security+")),
+    `${scheme}: handwritten text is still real text in the page`,
+  );
   check((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${scheme}: no horizontal overflow`);
 
   // Theme flip while on a later chapter must repaint with THAT chapter's colours.
