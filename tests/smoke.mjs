@@ -1,0 +1,86 @@
+// Smoke test: loads the running site in headless Chromium and checks the
+// behaviour that type-checking cannot see. Usage: node tests/smoke.mjs [url]
+import { chromium } from "playwright";
+
+const base = process.argv[2] ?? process.env.SMOKE_URL ?? "http://localhost:4321/";
+const failures = [];
+const check = (ok, message) => {
+  console.log(`${ok ? "PASS" : "FAIL"}  ${message}`);
+  if (!ok) failures.push(message);
+};
+const settle = (page, ms = 1800) => page.waitForTimeout(ms);
+
+const browser = await chromium.launch();
+
+async function openPage(options = {}) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options });
+  const page = await context.newPage();
+  const problems = [];
+  page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
+  page.on("console", (m) => {
+    // Generic "Failed to load resource" lines carry no URL; same-origin failures are caught below.
+    if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) problems.push(`console.error: ${m.text()}`);
+  });
+  page.on("response", (r) => {
+    if (r.url().startsWith(new URL(base).origin) && r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`);
+  });
+  await page.goto(base);
+  await settle(page, 2500); // let the hero reveal finish
+  return { context, page, problems };
+}
+
+const bodyBg = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+const chapterBg = (page, id) =>
+  page.evaluate((chapterId) => {
+    // Resolve the chapter's --bg token to an rgb() string the same way the browser paints it.
+    const el = document.getElementById(chapterId);
+    const probe = document.createElement("div");
+    probe.style.backgroundColor = getComputedStyle(el).getPropertyValue("--bg").trim();
+    document.body.appendChild(probe);
+    const value = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return value;
+  }, id);
+
+for (const scheme of ["light", "dark"]) {
+  const { context, page, problems } = await openPage({ colorScheme: scheme });
+  const ids = await page.evaluate(() => [...document.querySelectorAll("[data-chapter]")].map((e) => e.id));
+
+  check(ids.length === 5, `${scheme}: five chapters present (${ids.length})`);
+  check((await page.locator("main h1").count()) === 1, `${scheme}: exactly one <h1> in <main>`);
+
+  const lineOffsets = await page.evaluate(() =>
+    [...document.querySelectorAll(".hero-line-inner")].map((e) => new DOMMatrixReadOnly(getComputedStyle(e).transform).m42),
+  );
+  check(lineOffsets.length > 0 && lineOffsets.every((y) => y === 0), `${scheme}: hero lines end fully revealed (offsets ${lineOffsets})`);
+
+  for (let i = 0; i < ids.length; i++) {
+    await page.evaluate((id) => window.scrollTo(0, document.getElementById(id).offsetTop), ids[i]);
+    await settle(page);
+    check((await bodyBg(page)) === (await chapterBg(page, ids[i])), `${scheme}: background matches chapter "${ids[i]}"`);
+  }
+
+  // Theme flip while on a later chapter must repaint with THAT chapter's colours.
+  await page.evaluate(() => window.scrollTo(0, document.getElementById("dissertation").offsetTop));
+  await settle(page);
+  await page.click("#theme-toggle");
+  await settle(page, 900);
+  check((await bodyBg(page)) === (await chapterBg(page, "dissertation")), `${scheme}: theme flip repaints the active chapter`);
+
+  check(problems.length === 0, `${scheme}: no console errors${problems.length ? " -> " + problems.join(" | ") : ""}`);
+  await context.close();
+}
+
+{
+  const { context, page, problems } = await openPage({ reducedMotion: "reduce" });
+  const offsets = await page.evaluate(() =>
+    [...document.querySelectorAll(".hero-line-inner")].map((e) => new DOMMatrixReadOnly(getComputedStyle(e).transform).m42),
+  );
+  check(offsets.every((y) => y === 0), "reduced motion: hero text visible immediately");
+  check(problems.length === 0, "reduced motion: no console errors");
+  await context.close();
+}
+
+await browser.close();
+console.log(failures.length ? `\n${failures.length} check(s) failed` : "\nAll checks passed");
+process.exit(failures.length ? 1 : 0);
