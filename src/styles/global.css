@@ -62,6 +62,22 @@ body {
   color: var(--muted);
 }
 
+.cue {
+  position: absolute;
+  bottom: var(--space-3);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: var(--text-eyebrow);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: opacity 0.5s ease;
+}
+
+.cue.is-hidden {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .js .hero-line-inner {
     display: inline-block;
