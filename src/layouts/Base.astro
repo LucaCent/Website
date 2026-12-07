@@ -1,6 +1,7 @@
 ---
 // Define the title and lang as props
 import Header from "../components/Header.astro";
+import JourneyLine from "../components/JourneyLine.astro";
 import "../styles/global.css";
 import "../styles/tokens.css";
 
@@ -29,9 +30,11 @@ const { title = "Astro Portfolio", lang = "en" } = Astro.props;
 <body>
     <Header />
     <main id="main">
+        <JourneyLine />
         <slot></slot>
     </main>
     <script>import "../scripts/scroll.ts";</script>
     <script>import "../scripts/hero.ts";</script>
+    <script>import "../scripts/journey-line.ts";</script>
 </body>
 </html>
