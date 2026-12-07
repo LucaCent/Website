@@ -17,6 +17,8 @@ Run check and build before saying a task is finished.
 - Colours only via CSS custom properties. Light and dark themes must both
   work with WCAG AA contrast.
 - Conventional commits: `feat:`, `fix:`, `docs:`, `chore:`.
+- Astro props: `const { title = "Portfolio" } = Astro.props;` after an `interface Props`. Never write `name: value` lines in frontmatter.
+- Slots: style a wrapper `<div>` around a `<slot />`; classes on `<slot>` itself do nothing.
 
 ## Boundaries
 - Keep changes small: under about 150 lines, at most 3 files.
