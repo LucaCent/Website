@@ -13,6 +13,14 @@ const { title = "Astro Portfolio", lang = "en" } = Astro.props;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{title}</title>
+    <meta name="description" content="Luca Centracchio - aspiring cloud security and penetration tester.">
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content="Luca Centracchio - aspiring cloud security and penetration tester.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content={Astro.site}>
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#000">
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`}>
     <script is:inline>
         let theme = null;
         try {
