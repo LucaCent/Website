@@ -12,11 +12,14 @@ const writing: Record<string, (keyof typeof phrases)[]> = {
   contact: ['contact'],
 };
 
-// How the journey line treats each chapter's headline.
-const lineMode: Record<string, 'underline' | 'circle'> = {
+// How the journey line treats each chapter's headline:
+//   'circle' / 'underline'  - the line loops round or underlines the printed title;
+//   'write'                 - the line writes the title by hand, then it solidifies as the colours change.
+// To revert a chapter to a loop, change its entry here (a 'write' chapter needs a "title-<id>" phrase).
+const lineMode: Record<string, 'underline' | 'circle' | 'write'> = {
   about: 'circle',
   dissertation: 'underline',
-  lab: 'circle',
+  lab: 'write',
   contact: 'underline',
 };
 ---
@@ -36,7 +39,11 @@ const lineMode: Record<string, 'underline' | 'circle'> = {
       ) : (
         <>
           <div class="headline-row">
-            <h2 class="headline"><span data-line={lineMode[chapter.id]}>{chapter.eyebrow}</span></h2>
+            {lineMode[chapter.id] === 'write' ? (
+              <h2 class="headline title-write" data-title-write data-write={`title-${chapter.id}`}><span class="title-printed">{chapter.eyebrow}</span></h2>
+            ) : (
+              <h2 class="headline"><span data-line={lineMode[chapter.id]}>{chapter.eyebrow}</span></h2>
+            )}
             <div class="write-stack">
               {(writing[chapter.id] ?? []).map(id => <p class="write-slot" data-write={id}><span class="write-text">{phrases[id]}</span></p>)}
             </div>
