@@ -2,7 +2,7 @@
 // behaviour that type-checking cannot see. Usage: node tests/smoke.mjs [url]
 import { chromium } from "playwright";
 
-const base = process.argv[2] ?? process.env.SMOKE_URL ?? "http://localhost:4321/";
+const base = process.argv[2] ?? process.env.SMOKE_URL ?? "http://localhost:4321/Website/";
 const failures = [];
 const check = (ok, message) => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${message}`);
@@ -71,8 +71,17 @@ for (const scheme of ["light", "dark"]) {
 
   for (let i = 0; i < ids.length; i++) {
     await page.evaluate((id) => window.scrollTo(0, document.getElementById(id).offsetTop), ids[i]);
-    await settle(page);
+    // A hand-written title keeps the old colours until it has been written, so it needs longer.
+    const written = await page.evaluate((id) => document.getElementById(id).querySelector("[data-title-write]") !== null, ids[i]);
+    await settle(page, written ? 5500 : 1800);
     check((await bodyBg(page)) === (await chapterBg(page, ids[i])), `${scheme}: background matches chapter "${ids[i]}"`);
+    if (written) {
+      const title = await page.evaluate((id) => {
+        const el = document.getElementById(id).querySelector("[data-title-write]");
+        return { solid: el.classList.contains("is-solid"), opacity: getComputedStyle(el.querySelector(".title-printed")).opacity };
+      }, ids[i]);
+      check(title.solid && title.opacity === "1", `${scheme}: written title "${ids[i]}" solidified (opacity ${title.opacity})`);
+    }
   }
 
   // The journey line is fully drawn at the bottom of the page and never causes sideways scrolling.
@@ -106,6 +115,11 @@ for (const scheme of ["light", "dark"]) {
     [...document.querySelectorAll(".hero-line-inner")].map((e) => new DOMMatrixReadOnly(getComputedStyle(e).transform).m42),
   );
   check(offsets.every((y) => y === 0), "reduced motion: hero text visible immediately");
+  const title = await page.evaluate(() => {
+    const el = document.querySelector("[data-title-write]");
+    return el && { solid: el.classList.contains("is-solid"), opacity: getComputedStyle(el.querySelector(".title-printed")).opacity };
+  });
+  check(!title || (title.solid && title.opacity === "1"), "reduced motion: written titles are printed, not waiting for the pen");
   check(problems.length === 0, "reduced motion: no console errors");
   await context.close();
 }

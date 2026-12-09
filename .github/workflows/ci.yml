@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npx astro check
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Smoke test (dev server)
+        run: |
+          npm run dev -- --port 4321 &
+          SERVER_PID=$!
+          for i in $(seq 1 30); do curl -sf http://localhost:4321/Website/ >/dev/null && break; sleep 2; done
+          node tests/smoke.mjs http://localhost:4321/Website/
+          kill $SERVER_PID 2>/dev/null || true
+          npx astro dev stop || true
+      - name: Smoke test (production build)
+        run: |
+          npm run preview -- --port 4322 &
+          SERVER_PID=$!
+          for i in $(seq 1 30); do curl -sf http://localhost:4322/Website/ >/dev/null && break; sleep 2; done
+          node tests/smoke.mjs http://localhost:4322/Website/
+          kill $SERVER_PID 2>/dev/null || true
+          npx astro preview stop || true

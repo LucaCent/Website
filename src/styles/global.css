@@ -113,6 +113,15 @@ main {
   margin: 0;
 }
 
+/* A title the pen writes by hand: the printed letters appear as the pen strokes fade away. */
+.title-printed {
+  transition: opacity 0.8s ease;
+}
+
+.handwriting-ready .title-write:not(.is-solid) .title-printed {
+  opacity: 0;
+}
+
 .write-stack {
   display: flex;
   flex: 1 1 22rem;

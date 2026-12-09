@@ -34,6 +34,8 @@ Run check and build before saying a task is finished.
 - Colours only via CSS custom properties; light and dark both WCAG AA.
   Chapters paint no background: the body colour is animated.
 - Conventional commits: `feat:`, `fix:`, `docs:`, `chore:`.
+- Lenis ignores runtime changes to `options.wheelMultiplier`; scale input via `scrollScale` in `src/scripts/smooth.ts`.
+- Handwriting is time-driven (not scroll-driven); a chapter's headline mode is set in `lineMode` in `index.astro`.
 
 ## Boundaries
 - Under about 150 lines and at most 3 files per task.
