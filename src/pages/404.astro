@@ -1,0 +1,25 @@
+---
+import Base from "../layouts/Base.astro";
+
+const home = import.meta.env.BASE_URL;
+---
+<Base title="Page not found | Luca Centracchio">
+  <section class="not-found">
+    <h1>That page does not exist.</h1>
+    <p><a href={home}>Back to the home page</a></p>
+  </section>
+</Base>
+
+<style>
+  .not-found {
+    min-height: 70vh;
+    display: grid;
+    align-content: center;
+    gap: 1rem;
+    padding: 8rem var(--gutter, 1.5rem) 4rem;
+  }
+  a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+</style>

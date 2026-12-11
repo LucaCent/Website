@@ -1,0 +1,106 @@
+---
+import { about, dissertation, lab, contactLinks } from "../data/site";
+import LabMap from "./LabMap.astro";
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+{id === "about" && (
+  <div class="content">
+    <p class="lead">{about.lead}</p>
+    <div class="cols">
+      <section class="block">
+        <h3>At work</h3>
+        <ul class="list">{about.work.map((item) => <li>{item}</li>)}</ul>
+      </section>
+      <section class="block">
+        <h3>Experience</h3>
+        <ul class="list roles">
+          {about.experience.map((job) => (
+            <li>
+              <strong>{job.role}</strong>, {job.org}
+              <span class="muted"> · {job.dates} · {job.note}</span>
+            </li>
+          ))}
+        </ul>
+        <h3>Tools</h3>
+        <p class="tags">{about.tools.map((tool) => <span>{tool}</span>)}</p>
+      </section>
+    </div>
+    <section class="block">
+      <h3>Education</h3>
+      <table class="table">
+        <thead><tr><th scope="col">Institution or module</th><th scope="col">Dates</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          {about.education.map((row) => (
+            <tr>
+              <th scope="row">{row.name}{row.detail && <span class="muted"> · {row.detail}</span>}</th>
+              <td>{row.dates}</td>
+              <td>{row.result}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+    <div class="cols">
+      <section class="block">
+        <h3>Community</h3>
+        <ul class="list">{about.community.map((item) => <li>{item}</li>)}</ul>
+      </section>
+      <section class="block">
+        <h3>Languages</h3>
+        <p>{about.languages}</p>
+      </section>
+    </div>
+  </div>
+)}
+
+{id === "dissertation" && (
+  <div class="content">
+    <p class="lead">
+      <strong>{dissertation.title}.</strong> Supervisor: {dissertation.supervisor}. Grade: {dissertation.grade}.
+    </p>
+    <p>{dissertation.lead}</p>
+    <ul class="stats">
+      {dissertation.stats.map((stat) => (
+        <li><span class="stat-value">{stat.value}</span><span class="muted">{stat.label}</span></li>
+      ))}
+    </ul>
+    <p>{dissertation.gateway}</p>
+    <section class="block">
+      <h3>Other projects</h3>
+      <ul class="projects">
+        {dissertation.projects.map((project) => (
+          <li>
+            <strong>{project.name}</strong>
+            <span class="muted">{project.kind}</span>
+            <span>{project.text}</span>
+            {project.href && <a href={project.href} rel="noopener">{project.linkLabel}</a>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+)}
+
+{id === "lab" && (
+  <div class="content">
+    <p class="lead">{lab.lead}</p>
+    <LabMap />
+    <section class="block">
+      <h3>Learning in progress</h3>
+      <ul class="list">{lab.learning.map((item) => <li>{item}</li>)}</ul>
+    </section>
+  </div>
+)}
+
+{id === "contact" && (
+  <div class="content narrow">
+    <ul class="links">
+      {contactLinks.map((link) => <li><a href={link.href} rel="noopener">{link.label}</a></li>)}
+    </ul>
+  </div>
+)}

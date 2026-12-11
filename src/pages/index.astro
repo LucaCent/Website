@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Chapter from '../components/Chapter.astro';
+import ChapterBody from '../components/ChapterBody.astro';
 import { site, chapters } from '../data/site';
 import phrases from '../data/phrases.json';
 
@@ -48,7 +49,7 @@ const lineMode: Record<string, 'underline' | 'circle' | 'write'> = {
               {(writing[chapter.id] ?? []).map(id => <p class="write-slot" data-write={id}><span class="write-text">{phrases[id]}</span></p>)}
             </div>
           </div>
-          <p slot="body" class="body">Placeholder content.</p>
+          <ChapterBody slot="body" id={chapter.id} />
         </>
       )}
     </Chapter>
