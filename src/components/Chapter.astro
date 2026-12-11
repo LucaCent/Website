@@ -41,6 +41,12 @@ const { id, eyebrow, index, total } = Astro.props;
     max-width: var(--measure);
   }
 
+  /* Chapters with structured content (see ChapterBody.astro) use the full width. */
+  .body-area:has(.content) {
+    width: 100%;
+    max-width: 68rem;
+  }
+
   .body {
     max-width: var(--measure);
   }

@@ -73,7 +73,11 @@ for (const scheme of ["light", "dark"]) {
     await page.evaluate((id) => window.scrollTo(0, document.getElementById(id).offsetTop), ids[i]);
     // A hand-written title keeps the old colours until it has been written, so it needs longer.
     const written = await page.evaluate((id) => document.getElementById(id).querySelector("[data-title-write]") !== null, ids[i]);
-    await settle(page, written ? 5500 : 1800);
+    await settle(page, 1800);
+    // Poll rather than sleep: the colours change once the pen has finished writing the title.
+    for (let waited = 0; written && waited < 12000 && (await bodyBg(page)) !== (await chapterBg(page, ids[i])); waited += 500) {
+      await settle(page, 500);
+    }
     check((await bodyBg(page)) === (await chapterBg(page, ids[i])), `${scheme}: background matches chapter "${ids[i]}"`);
     if (written) {
       const title = await page.evaluate((id) => {
@@ -98,6 +102,17 @@ for (const scheme of ["light", "dark"]) {
   );
   check((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${scheme}: no horizontal overflow`);
 
+  // The interactive lab plan: every part is present, selecting one shows its panel, keyboard focus does too.
+  check((await page.locator(".lab-node").count()) === 12, `${scheme}: lab plan has all 12 parts`);
+  await page.locator('[data-node="bobcat"]').click();
+  check(
+    (await page.locator("#lab-panel-bobcat").isVisible()) && (await page.locator("#lab-panel-pi").isHidden()) &&
+      (await page.locator("#lab-panel-bobcat").innerText()).includes("Role to be decided"),
+    `${scheme}: choosing the Bobcat shows its panel and hides the others`,
+  );
+  await page.locator('[data-node="pi"]').focus();
+  check(await page.locator("#lab-panel-pi").isVisible(), `${scheme}: keyboard focus selects a lab part`);
+
   // Theme flip while on a later chapter must repaint with THAT chapter's colours.
   await page.evaluate(() => window.scrollTo(0, document.getElementById("dissertation").offsetTop));
   await settle(page);
@@ -106,6 +121,18 @@ for (const scheme of ["light", "dark"]) {
   check((await bodyBg(page)) === (await chapterBg(page, "dissertation")), `${scheme}: theme flip repaints the active chapter`);
 
   check(problems.length === 0, `${scheme}: no console errors${problems.length ? " -> " + problems.join(" | ") : ""}`);
+  await context.close();
+}
+
+{
+  // On a phone the lab plan is a plain grouped list, not the diagram.
+  const { context, page, problems } = await openPage({ viewport: { width: 390, height: 800 } });
+  check(
+    (await page.locator(".lab-list").isVisible()) && (await page.locator(".lab-map").isHidden()),
+    "mobile: lab plan shows as a list",
+  );
+  check((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, "mobile: no horizontal overflow");
+  check(problems.length === 0, "mobile: no console errors");
   await context.close();
 }
 

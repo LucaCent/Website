@@ -209,7 +209,7 @@ function writing(slot: HTMLElement, root: HTMLElement, id: string): { piece: Pie
   const last = lastStroke?.[lastStroke.length - 1]?.[3];
   if (!first || !last) return null;
   // A title is followed by a phrase on the same row; a phrase is followed by a drop to the next chapter.
-  const piece = makePiece("write", strokes, first, last, unit(1, isTitle ? 0.2 : 0.2), isTitle ? unit(1, 0.15) : unit(0.25, 1), "write");
+  const piece = makePiece("write", strokes, first, last, isTitle ? unit(0.5, 1) : unit(1, 0.2), isTitle ? unit(1, 0.15) : unit(0.25, 1), "write");
   piece.id = id;
   piece.slot = slot;
   piece.chapterId = slot.closest<HTMLElement>("[data-chapter]")?.id ?? "";
@@ -271,7 +271,7 @@ function build(root: HTMLElement, host: SVGSVGElement) {
       (piece.autoplay ? free : sequence).push(piece);
     }
     const next = sections[index + 1];
-    if (next) sequence.push(waypoint(clampX(width * 0.84), boxOf(next, root).top + 40));
+    if (next) sequence.push(waypoint(clampX(width - 22), boxOf(next, root).top + 40));
   });
 
   const first = sequence[0];

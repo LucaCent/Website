@@ -144,3 +144,151 @@ main {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Structured chapter content (ChapterBody.astro) */
+.content {
+  display: grid;
+  gap: var(--space-4);
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+
+.content.narrow {
+  max-width: 46ch;
+  justify-self: end;
+}
+
+.content .lead {
+  font-size: 1.35rem;
+  line-height: 1.45;
+  max-width: 52ch;
+}
+
+.content h3 {
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 var(--space-2);
+}
+
+.content .cols {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .content .cols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.content .list,
+.content .projects,
+.content .links,
+.content .stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.content .list li {
+  padding-left: 1.1em;
+  position: relative;
+}
+
+.content .list li::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  color: var(--muted);
+}
+
+.content .roles li {
+  padding-left: 0;
+}
+
+.content .roles li::before {
+  content: none;
+}
+
+.content .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.content .tags span {
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.95rem;
+}
+
+.content .table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+
+.content .table th,
+.content .table td {
+  text-align: left;
+  font-weight: 400;
+  padding: 0.55rem 0.75rem 0.55rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 45%, transparent);
+  vertical-align: top;
+}
+
+.content .table thead th {
+  font-size: var(--text-eyebrow);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.content .table tbody th {
+  font-weight: 500;
+}
+
+.content .stats {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-3);
+}
+
+.content .stats li {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+}
+
+.content .stat-value {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.content .projects li {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 62ch;
+}
+
+.content a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.content .links {
+  grid-auto-flow: row;
+  font-size: 1.35rem;
+}
+
+.content .block h3:not(:first-child),
+.content .block > h3 ~ h3 {
+  margin-top: var(--space-4);
+}

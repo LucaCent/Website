@@ -1,0 +1,276 @@
+---
+import { labNodes, labLinks, statusLabel } from "../data/lab";
+
+const byId = new Map(labNodes.map((node) => [node.id, node]));
+const first = labNodes[0];
+const lines = labLinks.flatMap(([from, to]) => {
+  const a = byId.get(from);
+  const b = byId.get(to);
+  if (!a || !b) return [];
+  return [{ from, to, a, b, solid: a.status === "running" && b.status === "running" }];
+});
+const order = ["running", "next", "planned"] as const;
+---
+
+<div class="lab-plan">
+  <ul class="lab-legend" aria-label="Key">
+    <li><span class="swatch running"></span>Running</li>
+    <li><span class="swatch next"></span>Next</li>
+    <li><span class="swatch planned"></span>Planned (coming soon)</li>
+  </ul>
+
+  <div class="lab-map">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      {lines.map((line) => (
+        <line
+          x1={line.a.x} y1={line.a.y} x2={line.b.x} y2={line.b.y}
+          class:list={["link", { solid: line.solid }]}
+          data-from={line.from} data-to={line.to}
+          vector-effect="non-scaling-stroke"
+        />
+      ))}
+    </svg>
+    {labNodes.map((node) => (
+      <button
+        type="button"
+        class="lab-node"
+        data-node={node.id}
+        data-status={node.status}
+        data-undecided={node.undecided ? "true" : undefined}
+        style={`left:${node.x}%;top:${node.y}%`}
+        aria-controls={`lab-panel-${node.id}`}
+        aria-pressed={node === first ? "true" : "false"}
+      >
+        <span class="node-name">{node.label}</span>
+        <span class="node-sub">{node.sub}</span>
+        <span class="node-status">{statusLabel[node.status]}{node.undecided ? " · ?" : ""}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="lab-panels" role="region" aria-label="Selected lab item" aria-live="polite">
+    {labNodes.map((node) => (
+      <article class="lab-panel" id={`lab-panel-${node.id}`} hidden={node !== first}>
+        <h4>{node.label} <span class="badge" data-status={node.status}>{statusLabel[node.status]}{node.status !== "running" ? " · coming soon" : ""}</span></h4>
+        <p>{node.role}</p>
+        <p class="muted">{node.detail}</p>
+        <p><strong>What it demonstrates:</strong> {node.shows}</p>
+      </article>
+    ))}
+  </div>
+
+  <div class="lab-list">
+    {order.map((status) => (
+      <section>
+        <h4>{statusLabel[status]}</h4>
+        <ul>
+          {labNodes.filter((node) => node.status === status).map((node) => (
+            <li>
+              <strong>{node.label}</strong> <span class="muted">· {node.sub}{node.undecided ? " (role to be decided)" : ""}</span>
+              <span>{node.role}</span>
+              <span class="muted">{node.detail}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</div>
+
+<script>import "../scripts/lab-map.ts";</script>
+
+<style>
+  .lab-plan {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .lab-legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    font-size: 0.9rem;
+  }
+
+  .lab-legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .swatch {
+    width: 1.6rem;
+    height: 0.9rem;
+    border-radius: 999px;
+    border: 2px solid var(--fg);
+    display: inline-block;
+  }
+
+  .swatch.running { background: var(--fg); }
+  .swatch.planned { border-style: dashed; border-color: var(--muted); }
+
+  /* Without JavaScript, or on narrow screens, the plan is a plain grouped list. */
+  .lab-map,
+  .lab-panels {
+    display: none;
+  }
+
+  .lab-list {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .lab-list h4 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-eyebrow);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .lab-list ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .lab-list li {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  @media (min-width: 900px) {
+    :global(.lab-ready) .lab-map { display: block; }
+    :global(.lab-ready) .lab-panels { display: block; }
+    :global(.lab-ready) .lab-list { display: none; }
+  }
+
+  .lab-map {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+  }
+
+  .lab-map svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .link {
+    stroke: var(--muted);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+    opacity: 0.8;
+    transition: opacity 0.2s, stroke 0.2s;
+  }
+
+  .link.solid {
+    stroke: var(--fg);
+    stroke-dasharray: none;
+    opacity: 0.7;
+  }
+
+  .link.is-linked {
+    stroke: var(--fg);
+    stroke-width: 3;
+    opacity: 1;
+  }
+
+  .lab-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 15%;
+    min-width: 8.5rem;
+    display: grid;
+    gap: 0.1rem;
+    text-align: left;
+    padding: 0.5rem 0.7rem;
+    border: 2px solid var(--fg);
+    border-radius: 0.6rem;
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+    font-size: 0.8rem;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s;
+  }
+
+  .lab-node .node-name { font-weight: 600; }
+  .lab-node .node-sub { color: var(--muted); }
+  .lab-node .node-status {
+    margin-top: 0.15rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .lab-node[data-status="running"] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .lab-node[data-status="running"] .node-sub {
+    color: color-mix(in srgb, var(--bg) 75%, var(--fg));
+  }
+
+  .lab-node[data-status="planned"] {
+    border-style: dashed;
+    border-color: var(--muted);
+  }
+
+  .lab-node:hover,
+  .lab-node[aria-pressed="true"] {
+    transform: translate(-50%, -50%) scale(1.05);
+    outline: 3px solid var(--fg);
+    outline-offset: 3px;
+  }
+
+  .lab-node:focus-visible {
+    outline: 3px solid var(--fg);
+    outline-offset: 3px;
+  }
+
+  .lab-panels {
+    min-height: 9.5rem;
+    border-top: 1px solid var(--muted);
+    padding-top: var(--space-2);
+  }
+
+  .lab-panel h4 {
+    margin: 0 0 var(--space-1);
+    font-size: 1.15rem;
+  }
+
+  .lab-panel p {
+    margin: 0 0 0.5rem;
+    max-width: 70ch;
+  }
+
+  .badge {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.05rem 0.6rem;
+    border: 2px solid var(--fg);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    vertical-align: middle;
+  }
+
+  .badge[data-status="running"] { background: var(--fg); color: var(--bg); }
+  .badge[data-status="planned"] { border-style: dashed; border-color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lab-node, .link { transition: none; }
+  }
+</style>
