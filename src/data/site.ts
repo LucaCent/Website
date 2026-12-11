@@ -103,4 +103,5 @@ export const lab = {
 // Add LinkedIn and a public email here when they exist; the contact chapter renders whatever is listed.
 export const contactLinks: { label: string; href: string }[] = [
   { label: "GitHub", href: "https://github.com/LucaCent" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/luca-centracchio-272a61378/" },
 ];
